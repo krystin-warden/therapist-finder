@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Therapist Match</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root {
+    --paper: #FAF6F0;
+    --ink: #2B2320;
+    --moss: #4B5D45;
+    --ochre: #C48A2E;
+    --pine: #2F3B36;
+    --line: #DCD5C6;
+    --muted-text: #6B6255;
+    --card-bg: #FFFDF9;
+    --card-border: #E7E1D3;
+    --pill-bg: #F1EEE3;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--paper) 0%, var(--pill-bg) 100%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  .quiz-wrap {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .view-pad {
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+
+  /* Landing page */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: clamp(28px, 5vw, 48px);
+    color: var(--moss);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .sprout-emoji {
+    display: inline-block;
+    font-size: 1.6rem;
+    line-height: 1;
+    transform-origin: 50% 92%;
+    animation: sway 4.5s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0% { transform: rotate(-6deg); }
+    25% { transform: rotate(3deg); }
+    50% { transform: rotate(-2deg); }
+    75% { transform: rotate(6deg); }
+    100% { transform: rotate(-6deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sprout-emoji { animation: none; }
+  }
+
+  .hero-section {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: clamp(64px, 10vw, 120px) 24px clamp(32px, 5vw, 48px);
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    width: 520px;
+    height: 480px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle, rgba(75, 93, 69, 0.10) 0%, rgba(75, 93, 69, 0) 70%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-section > * {
+    opacity: 0;
+    animation: heroReveal 0.6s ease forwards;
+  }
+
+  .hero-section .hero-eyebrow { animation-delay: 0s; }
+  .hero-section .hero-title { animation-delay: 0.07s; }
+  .hero-section .hero-quote { animation-delay: 0.14s; }
+  .hero-section .hero-cta { animation-delay: 0.21s; }
+  .hero-section .trust-card { animation-delay: 0.28s; }
+
+  @keyframes heroReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-section > * { animation: none; opacity: 1; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin: 0 0 18px;
+  }
+
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.1rem, 4vw + 1rem, 3.1rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+    margin: 0 0 20px;
+  }
+
+  .accent-italic {
+    font-style: italic;
+    color: var(--moss);
+  }
+
+  .cta-btn.hero-cta {
+    width: auto;
+    display: inline-block;
+    padding: 14px 32px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+
+  .cta-btn.hero-cta:hover {
+    box-shadow: none;
+  }
+
+  .trust-card {
+    background: var(--pill-bg);
+    border-radius: 18px;
+    padding: 22px 28px;
+    margin: 32px auto 0;
+    max-width: 380px;
+    text-align: left;
+  }
+
+  .trust-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .trust-card li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .check-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--pine);
+    color: var(--paper);
+    font-size: 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hero-quote {
+    font-size: 0.95rem;
+    color: var(--muted-text);
+    text-align: center;
+    max-width: 480px;
+    margin: 0 auto 32px;
+    line-height: 1.5;
+  }
+
+  .landing-footer {
+    display: block;
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+    line-height: 1.5;
+    padding: clamp(40px, 6vw, 56px) 24px clamp(48px, 7vw, 64px);
+    border-top: 1px solid var(--line);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted-text);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--moss), var(--ochre));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow: 0 8px 30px rgba(47, 59, 54, 0.12);
+    border: 1px solid var(--card-border);
+  }
+
+  .question-panel {
+    animation: fadeSlideIn 0.35s ease;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .question-panel.exiting {
+    animation: fadeSlideOut 0.25s ease forwards;
+  }
+
+  @keyframes fadeSlideOut {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-16px); }
+  }
+
+  .question-text {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 24px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 2px solid var(--card-border);
+    background: var(--pill-bg);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    font-family: inherit;
+  }
+
+  .option-btn:hover {
+    border-color: var(--moss);
+    background: #EAE5D6;
+    transform: translateY(-1px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--pine);
+    background: #EAE5D6;
+    color: var(--pine);
+    box-shadow: 0 0 0 1px var(--pine);
+  }
+
+  .option-btn.selected .check {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--pine);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  .zip-input {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 2px solid var(--card-border);
+    background: var(--pill-bg);
+    font-size: 1.1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.18s ease;
+    letter-spacing: 1px;
+  }
+
+  .zip-input:focus {
+    border-color: var(--pine);
+    background: var(--card-bg);
+  }
+
+  .zip-hint {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+  }
+
+  .question-subtext {
+    margin: -14px 0 20px;
+    font-size: 0.85rem;
+    color: var(--muted-text);
+    line-height: 1.4;
+  }
+
+  .email-q-input {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 2px solid var(--card-border);
+    background: var(--pill-bg);
+    font-size: 1.05rem;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.18s ease;
+  }
+
+  .email-q-input:focus {
+    border-color: var(--pine);
+    background: var(--card-bg);
+  }
+
+  .notes-textarea {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 2px solid var(--card-border);
+    background: var(--pill-bg);
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.18s ease;
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.5;
+  }
+
+  .notes-textarea:focus {
+    border-color: var(--pine);
+    background: var(--card-bg);
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+  }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--muted-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 10px 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    transition: color 0.15s ease;
+  }
+
+  .btn-back:hover {
+    color: var(--moss);
+  }
+
+  .btn-back:disabled {
+    visibility: hidden;
+  }
+
+  .btn-next {
+    background: var(--pine);
+    color: var(--paper);
+    border: none;
+    border-radius: 14px;
+    padding: 13px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.18s ease;
+    box-shadow: 0 4px 14px rgba(47, 59, 54, 0.3);
+  }
+
+  .btn-next:hover:not(:disabled) {
+    background: #1F2925;
+    transform: translateY(-1px);
+  }
+
+  .btn-next:disabled {
+    background: var(--line);
+    color: var(--muted-text);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Results screen */
+  .results-panel {
+    text-align: center;
+    animation: fadeSlideIn 0.4s ease;
+  }
+
+  .results-emoji {
+    font-size: 2.8rem;
+    margin-bottom: 8px;
+  }
+
+  .results-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 6px;
+  }
+
+  .results-sub {
+    color: var(--muted-text);
+    margin: 0 0 28px;
+    font-size: 0.98rem;
+  }
+
+  .summary {
+    text-align: left;
+    background: var(--pill-bg);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+    gap: 12px;
+  }
+
+  .summary-row:last-child {
+    border-bottom: none;
+  }
+
+  .summary-label {
+    color: var(--muted-text);
+    font-weight: 500;
+  }
+
+  .summary-value {
+    color: var(--ink);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--pine), var(--moss));
+    color: var(--paper);
+    text-decoration: none;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 18px 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(47, 59, 54, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-sizing: border-box;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(47, 59, 54, 0.45);
+  }
+
+  .start-over {
+    margin-top: 18px;
+    background: none;
+    border: none;
+    color: var(--muted-text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: underline;
+    font-family: inherit;
+  }
+
+  .start-over:hover {
+    color: var(--moss);
+  }
+
+  .confirm-note {
+    background: var(--pill-bg);
+    border-radius: 16px;
+    padding: 20px 24px;
+    font-size: 0.95rem;
+    color: var(--muted-text);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .confirm-note strong {
+    color: var(--pine);
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 28px 20px;
+      border-radius: 20px;
+    }
+    .question-text {
+      font-size: 1.15rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="landingView">
+  <div class="masthead">
+    <span class="sprout-emoji" role="img" aria-label="Sprout">🌱</span>
+  </div>
+
+  <section class="hero-section">
+    <p class="hero-eyebrow">Therapist matching, made human</p>
+    <h1 class="hero-title">Find a therapist who <span class="accent-italic">actually fits</span>.</h1>
+    <p class="hero-quote">You don't have to have it all figured out to move forward.<br>You just have to be willing to take the next step.</p>
+    <button type="button" class="cta-btn hero-cta" id="startBtn">Get matched →</button>
+
+    <div class="trust-card">
+      <ul>
+        <li><span class="check-badge">✓</span> Curated by a real person — not an algorithm</li>
+        <li><span class="check-badge">✓</span> Verified therapists</li>
+        <li><span class="check-badge">✓</span> Delivered within 24 hours to your inbox</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="landing-footer">Matches come from Psychology Today's verified therapist directory. Nothing you share is stored or sold.</footer>
+</div>
+
+<div class="quiz-wrap">
+  <div id="quizView" class="view-pad" style="display: none;">
+    <div class="progress-info">
+      <span id="progressLabel">Question 1 of 5</span>
+      <span id="progressPercent">20%</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width: 20%;"></div>
+    </div>
+
+    <div class="card">
+      <div class="question-panel" id="questionPanel">
+        <!-- injected question content -->
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsView" class="view-pad" style="display: none;">
+    <div class="card results-panel">
+      <div class="results-emoji">🎉</div>
+      <h2 class="results-title">That's <span class="accent-italic">everything</span> I need!</h2>
+      <p class="results-sub">Here's what I'll use to find your matches:</p>
+
+      <div class="summary" id="summaryBox"></div>
+
+      <div class="confirm-note" id="confirmNote"></div>
+
+      <br>
+      <button class="start-over" id="startOverBtn">Start over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwFyc3vc1CtW6IUCrFJRGxCRBWD-HuZmOVUVXmYhbVn81Wg_p73szzdlaEAWKJHnldLw/exec';
+
+  const questions = [
+    {
+      key: 'issue',
+      text: "What are you mainly looking for help with?",
+      type: 'single',
+      options: ['Anxiety', 'Depression', 'Trauma', 'Relationships', 'Life Transitions', 'Grief', 'Other']
+    },
+    {
+      key: 'insurance',
+      text: "What insurance do you have?",
+      type: 'single',
+      options: ['Aetna', 'Cigna', 'UnitedHealth', 'Blue Cross Blue Shield', 'Humana', "I'll pay out of pocket", 'Not sure yet', 'Other'],
+      otherOption: 'Other',
+      otherPlaceholder: 'Type your insurance provider'
+    },
+    {
+      key: 'meeting',
+      text: "How would you like to meet?",
+      type: 'single',
+      options: ['In-person', 'Telehealth', 'Either works']
+    },
+    {
+      key: 'zip',
+      text: "What's your zip code?",
+      type: 'text',
+      placeholder: 'e.g. 48167'
+    },
+    {
+      key: 'email',
+      text: "What's your email?",
+      type: 'email',
+      placeholder: 'you@example.com'
+    },
+    {
+      key: 'gender',
+      text: "Do you have a gender preference for your therapist?",
+      type: 'single',
+      options: ['No preference', 'Woman', 'Man', 'Non-binary']
+    },
+    {
+      key: 'age',
+      text: "Do you have a general preference for your therapist's age range?",
+      subtext: "We'll use this as a guide when matching you, but therapist ages are approximate and may vary.",
+      type: 'single',
+      options: ['No preference', '20s–30s', '30s–40s', '40s–50s', '50s+']
+    },
+    {
+      key: 'identity',
+      text: "Do you have any other therapist identity preferences?",
+      type: 'textarea',
+      optional: true,
+      placeholder: 'e.g. culture, religious beliefs, LGBTQ+, etc.'
+    }
+  ];
+
+  const answers = {};
+  let currentIndex = 0;
+
+  const landingView = document.getElementById('landingView');
+  const startBtn = document.getElementById('startBtn');
+  const questionPanel = document.getElementById('questionPanel');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressFill = document.getElementById('progressFill');
+  const quizView = document.getElementById('quizView');
+  const resultsView = document.getElementById('resultsView');
+  const summaryBox = document.getElementById('summaryBox');
+  const confirmNote = document.getElementById('confirmNote');
+  const startOverBtn = document.getElementById('startOverBtn');
+
+  function renderQuestion(index, direction) {
+    const q = questions[index];
+    const total = questions.length;
+
+    progressLabel.textContent = `Question ${index + 1} of ${total}`;
+    const pct = Math.round(((index + 1) / total) * 100);
+    progressPercent.textContent = `${pct}%`;
+    progressFill.style.width = `${pct}%`;
+
+    const buildContent = () => {
+      let optionsHtml = '';
+
+      if (q.type === 'single') {
+        optionsHtml = `<div class="options">` + q.options.map(opt => {
+          const isSelected = answers[q.key] === opt;
+          return `<button type="button" class="option-btn${isSelected ? ' selected' : ''}" data-value="${escapeAttr(opt)}">
+            <span>${opt}</span>
+            <span class="check">✓</span>
+          </button>`;
+        }).join('') + `</div>`;
+
+        if (q.otherOption) {
+          const showOther = answers[q.key] === q.otherOption;
+          const otherVal = answers[q.key + '_other'] || '';
+          optionsHtml += `
+            <div id="otherWrap" style="display: ${showOther ? 'block' : 'none'}; margin-top: 12px;">
+              <input type="text" class="email-q-input" id="otherInput" placeholder="${escapeAttr(q.otherPlaceholder)}" value="${escapeAttr(otherVal)}">
+            </div>`;
+        }
+      } else if (q.type === 'text') {
+        const val = answers[q.key] || '';
+        optionsHtml = `
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="zip-input" id="zipInput" placeholder="${q.placeholder}" value="${escapeAttr(val)}">
+          <div class="zip-hint">I'll use this to find therapists near you.</div>
+        `;
+      } else if (q.type === 'email') {
+        const val = answers[q.key] || '';
+        optionsHtml = `
+          <input type="email" class="email-q-input" id="emailQInput" placeholder="${q.placeholder}" value="${escapeAttr(val)}">
+          <div class="zip-hint">I'll send your matches here within 24 hours.</div>
+        `;
+      } else if (q.type === 'textarea') {
+        const val = answers[q.key] || '';
+        optionsHtml = `
+          <textarea class="notes-textarea" id="notesInput" placeholder="${q.placeholder}">${escapeHtml(val)}</textarea>
+          <div class="zip-hint">Optional — skip if nothing comes to mind.</div>
+        `;
+      }
+
+      const nextLabel = index === total - 1 ? 'See my matches' : 'Next →';
+
+      questionPanel.innerHTML = `
+        <p class="question-text">${q.text}</p>
+        ${q.subtext ? `<p class="question-subtext">${q.subtext}</p>` : ''}
+        ${optionsHtml}
+        <div class="nav-row">
+          <button type="button" class="btn-back" id="backBtn" ${index === 0 ? 'disabled' : ''}>← Back</button>
+          <button type="button" class="btn-next" id="nextBtn" ${q.optional ? '' : 'disabled'}>${nextLabel}</button>
+        </div>
+      `;
+
+      attachHandlers(q, index);
+    };
+
+    if (direction) {
+      questionPanel.classList.add('exiting');
+      setTimeout(() => {
+        questionPanel.classList.remove('exiting');
+        buildContent();
+      }, 200);
+    } else {
+      buildContent();
+    }
+  }
+
+  function attachHandlers(q, index) {
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+
+    function updateNextState() {
+      if (q.optional) {
+        nextBtn.disabled = false;
+        return;
+      }
+      if (q.type === 'email') {
+        const val = (answers[q.key] || '').trim();
+        nextBtn.disabled = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        return;
+      }
+      if (q.otherOption && answers[q.key] === q.otherOption) {
+        const otherVal = (answers[q.key + '_other'] || '').trim();
+        nextBtn.disabled = otherVal.length === 0;
+        return;
+      }
+      const hasAnswer = answers[q.key] && answers[q.key].toString().trim().length > 0;
+      nextBtn.disabled = !hasAnswer;
+    }
+
+    if (q.type === 'single') {
+      const optionBtns = questionPanel.querySelectorAll('.option-btn');
+      const otherWrap = document.getElementById('otherWrap');
+      const otherInput = document.getElementById('otherInput');
+
+      optionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          answers[q.key] = btn.getAttribute('data-value');
+          optionBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          if (otherWrap) {
+            const isOther = answers[q.key] === q.otherOption;
+            otherWrap.style.display = isOther ? 'block' : 'none';
+            if (isOther) setTimeout(() => otherInput.focus(), 50);
+          }
+          updateNextState();
+        });
+      });
+
+      if (otherInput) {
+        otherInput.addEventListener('input', () => {
+          answers[q.key + '_other'] = otherInput.value;
+          updateNextState();
+        });
+      }
+    } else if (q.type === 'text') {
+      const zipInput = document.getElementById('zipInput');
+      zipInput.addEventListener('input', () => {
+        answers[q.key] = zipInput.value.replace(/[^0-9]/g, '');
+        zipInput.value = answers[q.key];
+        updateNextState();
+      });
+      setTimeout(() => zipInput.focus(), 250);
+    } else if (q.type === 'email') {
+      const emailQInput = document.getElementById('emailQInput');
+      emailQInput.addEventListener('input', () => {
+        answers[q.key] = emailQInput.value.trim();
+        updateNextState();
+      });
+      setTimeout(() => emailQInput.focus(), 250);
+    } else if (q.type === 'textarea') {
+      const notesInput = document.getElementById('notesInput');
+      notesInput.addEventListener('input', () => {
+        answers[q.key] = notesInput.value;
+        updateNextState();
+      });
+      setTimeout(() => notesInput.focus(), 250);
+    }
+
+    updateNextState();
+
+    nextBtn.addEventListener('click', () => {
+      if (index === questions.length - 1) {
+        showResults();
+      } else {
+        currentIndex++;
+        renderQuestion(currentIndex, true);
+      }
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (index > 0) {
+        currentIndex--;
+        renderQuestion(currentIndex, true);
+      }
+    });
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/"/g, '&quot;');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function submitToSheet(payload) {
+    if (!GOOGLE_SHEET_WEB_APP_URL || GOOGLE_SHEET_WEB_APP_URL.indexOf('PASTE_YOUR') !== -1) {
+      return;
+    }
+    fetch(GOOGLE_SHEET_WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  function showResults() {
+    quizView.style.display = 'none';
+    resultsView.style.display = 'block';
+
+    const insuranceDisplay = answers.insurance === 'Other' && answers.insurance_other
+      ? answers.insurance_other.trim()
+      : answers.insurance;
+
+    const rows = [
+      { label: 'Looking for help with', value: answers.issue },
+      { label: 'Therapist preference', value: answers.gender },
+      { label: 'Age preference', value: answers.age },
+      { label: 'Insurance', value: insuranceDisplay },
+      { label: 'Meeting format', value: answers.meeting },
+      { label: 'Zip code', value: answers.zip },
+      { label: 'Email', value: answers.email }
+    ];
+
+    if (answers.identity && answers.identity.trim().length > 0) {
+      rows.push({ label: 'Other preferences', value: answers.identity.trim() });
+    }
+
+    summaryBox.innerHTML = rows.map(r => `
+      <div class="summary-row">
+        <span class="summary-label">${r.label}</span>
+        <span class="summary-value">${r.value ? escapeHtml(r.value) : '—'}</span>
+      </div>
+    `).join('');
+
+    confirmNote.innerHTML = `Your journey starts soon! You'll receive your options to <strong>${escapeHtml(answers.email)}</strong> within 24 hours.`;
+
+    submitToSheet({
+      issue: answers.issue || '',
+      gender: answers.gender || '',
+      age: answers.age || '',
+      identity: answers.identity || '',
+      insurance: insuranceDisplay || '',
+      meeting: answers.meeting || '',
+      zip: answers.zip || '',
+      email: answers.email || ''
+    });
+  }
+
+  startOverBtn.addEventListener('click', () => {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    currentIndex = 0;
+    resultsView.style.display = 'none';
+    quizView.style.display = 'block';
+    renderQuestion(currentIndex, false);
+  });
+
+  startBtn.addEventListener('click', () => {
+    landingView.style.display = 'none';
+    quizView.style.display = 'block';
+    renderQuestion(currentIndex, false);
+  });
+})();
+</script>
+
+</body>
+</html>
