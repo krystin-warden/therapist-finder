@@ -623,8 +623,8 @@
 
   <div id="resultsView" class="view-pad" style="display: none;">
     <div class="card results-panel">
-      <div class="results-emoji">🎉</div>
-      <h2 class="results-title">That's <span class="accent-italic">everything</span> I need!</h2>
+      <div class="results-emoji">🌞</div>
+      <h2 class="results-title">Your journey starts <span class="accent-italic">soon</span>!</h2>
       <p class="results-sub">Here's what I'll use to find your matches:</p>
 
       <div class="summary" id="summaryBox"></div>
@@ -684,7 +684,8 @@
       key: 'age',
       text: "Do you have a general preference for your therapist's age range?",
       subtext: "We'll use this as a guide when matching you, but therapist ages are approximate and may vary.",
-      type: 'single',
+      type: 'multi',
+      noPreferenceOption: 'No preference',
       options: ['No preference', '20s–30s', '30s–40s', '40s–50s', '50s+']
     },
     {
@@ -740,6 +741,15 @@
               <input type="text" class="email-q-input" id="otherInput" placeholder="${escapeAttr(q.otherPlaceholder)}" value="${escapeAttr(otherVal)}">
             </div>`;
         }
+      } else if (q.type === 'multi') {
+        const selected = Array.isArray(answers[q.key]) ? answers[q.key] : [];
+        optionsHtml = `<div class="options">` + q.options.map(opt => {
+          const isSelected = selected.includes(opt);
+          return `<button type="button" class="option-btn${isSelected ? ' selected' : ''}" data-value="${escapeAttr(opt)}">
+            <span>${opt}</span>
+            <span class="check">✓</span>
+          </button>`;
+        }).join('') + `</div>`;
       } else if (q.type === 'text') {
         const val = answers[q.key] || '';
         optionsHtml = `
@@ -760,7 +770,7 @@
         `;
       }
 
-      const nextLabel = index === total - 1 ? 'See my matches' : 'Next →';
+      const nextLabel = index === total - 1 ? 'Complete' : 'Next →';
 
       questionPanel.innerHTML = `
         <p class="question-text">${q.text}</p>
@@ -805,6 +815,10 @@
         nextBtn.disabled = otherVal.length === 0;
         return;
       }
+      if (q.type === 'multi') {
+        nextBtn.disabled = !(Array.isArray(answers[q.key]) && answers[q.key].length > 0);
+        return;
+      }
       const hasAnswer = answers[q.key] && answers[q.key].toString().trim().length > 0;
       nextBtn.disabled = !hasAnswer;
     }
@@ -819,12 +833,15 @@
           answers[q.key] = btn.getAttribute('data-value');
           optionBtns.forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
+          const isOther = q.otherOption && answers[q.key] === q.otherOption;
           if (otherWrap) {
-            const isOther = answers[q.key] === q.otherOption;
             otherWrap.style.display = isOther ? 'block' : 'none';
             if (isOther) setTimeout(() => otherInput.focus(), 50);
           }
           updateNextState();
+          if (!isOther) {
+            setTimeout(() => { nextBtn.click(); }, 250);
+          }
         });
       });
 
@@ -834,6 +851,31 @@
           updateNextState();
         });
       }
+    } else if (q.type === 'multi') {
+      const optionBtns = questionPanel.querySelectorAll('.option-btn');
+      if (!Array.isArray(answers[q.key])) answers[q.key] = [];
+
+      optionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-value');
+          let selected = answers[q.key];
+
+          if (q.noPreferenceOption && val === q.noPreferenceOption) {
+            selected = selected.includes(val) ? [] : [val];
+          } else {
+            selected = selected.filter(v => v !== q.noPreferenceOption);
+            selected = selected.includes(val)
+              ? selected.filter(v => v !== val)
+              : selected.concat(val);
+          }
+
+          answers[q.key] = selected;
+          optionBtns.forEach(b => {
+            b.classList.toggle('selected', selected.includes(b.getAttribute('data-value')));
+          });
+          updateNextState();
+        });
+      });
     } else if (q.type === 'text') {
       const zipInput = document.getElementById('zipInput');
       zipInput.addEventListener('input', () => {
@@ -907,10 +949,12 @@
       ? answers.insurance_other.trim()
       : answers.insurance;
 
+    const ageDisplay = Array.isArray(answers.age) ? answers.age.join(', ') : (answers.age || '');
+
     const rows = [
       { label: 'Looking for help with', value: answers.issue },
       { label: 'Therapist preference', value: answers.gender },
-      { label: 'Age preference', value: answers.age },
+      { label: 'Age preference', value: ageDisplay },
       { label: 'Insurance', value: insuranceDisplay },
       { label: 'Meeting format', value: answers.meeting },
       { label: 'Zip code', value: answers.zip },
@@ -928,12 +972,12 @@
       </div>
     `).join('');
 
-    confirmNote.innerHTML = `Your journey starts soon! You'll receive your options to <strong>${escapeHtml(answers.email)}</strong> within 24 hours.`;
+    confirmNote.innerHTML = `You'll receive your options to <strong>${escapeHtml(answers.email)}</strong> within 24 hours.`;
 
     submitToSheet({
       issue: answers.issue || '',
       gender: answers.gender || '',
-      age: answers.age || '',
+      age: ageDisplay || '',
       identity: answers.identity || '',
       insurance: insuranceDisplay || '',
       meeting: answers.meeting || '',
